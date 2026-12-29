@@ -186,10 +186,11 @@ html{scroll-behavior:smooth}
 .more{margin-top:12px;background:transparent;cursor:pointer}
 
 /* the desk */
+[hidden]{display:none!important}
 .strips{list-style:none;margin:0 0 var(--gap);padding:0;display:grid;gap:var(--gap)}
 .strip,.rack{background:linear-gradient(180deg,#232a32 0%,#191f25 100%);border:1px solid var(--steel-600);border-radius:3px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
 .strip{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:clamp(14px,3vw,34px);padding:clamp(16px,2.4vw,26px)}
-.strip-lead{display:flex;align-items:center;gap:14px}
+.strip-lead{display:flex;align-items:center;gap:14px;min-width:clamp(78px,10vw,108px)}
 .lamp-s{flex:none;width:12px;height:12px;border-radius:50%;background:#2a3139;box-shadow:inset 0 0 0 1px #000}
 .strip[data-lamp="on"] .lamp-s{background:var(--signal);box-shadow:0 0 12px var(--signal-glow)}
 .strip-n{font:900 clamp(44px,6vw,68px)/.85 var(--display);color:var(--steel-500)}

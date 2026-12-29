@@ -41,7 +41,7 @@
         thumbTs: c.thumbnail_updated_at || 0,
         viewers: c.num_participants || 0,
         mcap: Math.round(c.usd_market_cap || 0),
-        vol24: Math.round(c.volume_24h_usd || 0),
+        vol24: (typeof c.volume_24h_usd === 'number' && isFinite(c.volume_24h_usd)) ? Math.round(c.volume_24h_usd) : null,   // null = pump.fun sent no number
         title: String(c.livestream_title || '').trim(),
         status: status
       });

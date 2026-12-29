@@ -99,7 +99,7 @@
 
     r.watching.textContent = c.viewers.toLocaleString('en-US');
     r.mcap.textContent = money(c.mcap);
-    r.vol.textContent = c.vol24 ? money(c.vol24) : '$0';
+    r.vol.textContent = c.vol24 == null ? '\u2013' : money(c.vol24);
 
     var hasPic = c.thumb && !/default\.png/.test(c.thumb);
     if (hasPic && r.picked !== c.thumb) {
