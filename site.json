@@ -1,0 +1,7 @@
+{
+  "_help": "Fill these in when the coin is live. ca = the coin's contract address. x = the X handle without the @. wallets = public desk wallet addresses. trades = one entry per trade placed by hand: {\"time\": \"2026-12-31T14:02:00Z\", \"coin\": \"TICKER\", \"mint\": \"coin CA\", \"side\": \"buy\" or \"sell\" or \"buyback\", \"sol\": 1.5, \"tx\": \"transaction signature\"}. The page sorts trades newest first.",
+  "ca": "",
+  "x": "",
+  "wallets": [],
+  "trades": []
+}

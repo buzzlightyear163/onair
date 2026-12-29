@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ONAIR | Buys while the dev is live</title>
+  <meta name="description" content="ONAIR is a Solana memecoin on pump.fun. A live board of devs streaming right now, and one rule: dev goes live, buy. Stream goes dark, sell.">
+  <meta name="theme-color" content="#0f1215">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-signal="wait" data-live="no">
+
+<header class="top">
+  <a class="brand" href="#top" aria-label="ONAIR, back to top"><i class="lamp"></i><span class="mark">ONAIR</span></a>
+  <time class="clock" id="clock" aria-hidden="true">UTC --:--:--</time>
+  <nav class="nav" aria-label="Main">
+    <a href="#live">Live list</a>
+    <a href="#desk">The desk</a>
+    <a href="#onair">$ONAIR</a>
+    <a href="#faq">FAQ</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero" id="top" aria-label="Live wall">
+    <div class="wall" id="wall">
+      <section class="panel" aria-labelledby="headline">
+        <div class="panel-in">
+          <div class="status-row">
+            <div class="sign" id="sign" data-lit="no" role="img" aria-label="ON AIR sign">On air</div>
+            <div class="counts" aria-live="polite">
+              <p class="c-on"><i class="dot"></i><strong id="n-on">&ndash;</strong> on air now</p>
+              <p class="c-weak"><i class="dot"></i><strong id="n-weak">&ndash;</strong> weak signal</p>
+            </div>
+            <p class="lost-note" id="lost-note">Signal lost. Showing the last list we got.</p>
+          </div>
+
+          <h1 id="headline">Buys while<br>the dev is live.</h1>
+
+          <div class="lower">
+            <p class="rule">Dev goes live: buy. Stream goes dark: sell. Profit buys back $ONAIR.</p>
+            <div class="cta">
+              <a class="btn solid" href="#live">See who is live</a>
+              <a class="btn" href="#desk">How the desk works</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="statusbar">
+      <p>Live is not a guarantee. Devs can rug on camera too.</p>
+      <p id="age">Connecting to the live list.</p>
+    </div>
+  </section>
+
+  <section class="block" id="live" aria-labelledby="live-h">
+    <div class="block-in">
+      <header class="block-head">
+        <h2 id="live-h">Live now</h2>
+        <p class="lede">Every stream pump.fun lists as live. A stream is <b>ON AIR</b> when it has at least <span data-rule="viewers">10</span> viewers and a $<span data-rule="mcap">5K</span> market cap. Anything less is a <b>weak signal</b> and stays off the wall.</p>
+      </header>
+
+      <div class="list-tools">
+        <div class="seg" role="group" aria-label="Filter streams">
+          <button type="button" class="seg-btn" data-filter="all" aria-pressed="true">All streams <span id="f-all">0</span></button>
+          <button type="button" class="seg-btn" data-filter="on" aria-pressed="false">On air only <span id="f-on">0</span></button>
+        </div>
+        <p class="list-note" id="list-note">Connecting to the live list.</p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="tbl">
+          <caption class="sr">Streams live on pump.fun right now</caption>
+          <thead>
+            <tr>
+              <th scope="col">Status</th>
+              <th scope="col">Coin</th>
+              <th scope="col" class="num">Watching</th>
+              <th scope="col" class="num">Market cap</th>
+              <th scope="col" class="num">Volume 24h</th>
+              <th scope="col"><span class="sr">Link</span></th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <button type="button" class="btn more" id="more" hidden>Show all streams</button>
+    </div>
+  </section>
+
+  <section class="block" id="desk" aria-labelledby="desk-h">
+    <div class="block-in">
+      <header class="block-head">
+        <h2 id="desk-h">The desk</h2>
+        <p class="lede">One rule, three steps. The desk follows the same list you see above.</p>
+      </header>
+
+      <ol class="strips">
+        <li class="strip" data-lamp="on">
+          <div class="strip-lead"><i class="lamp-s"></i><span class="strip-n">1</span></div>
+          <div class="strip-body">
+            <h3>Dev goes live.</h3>
+            <p>A stream that clears the line shows up as ON AIR in the live list.</p>
+          </div>
+          <span class="strip-act">Buy</span>
+        </li>
+        <li class="strip" data-lamp="off">
+          <div class="strip-lead"><i class="lamp-s"></i><span class="strip-n">2</span></div>
+          <div class="strip-body">
+            <h3>Stream goes dark.</h3>
+            <p>When the stream ends, the position is closed.</p>
+          </div>
+          <span class="strip-act">Sell</span>
+        </li>
+        <li class="strip" data-lamp="off">
+          <div class="strip-lead"><i class="lamp-s"></i><span class="strip-n">3</span></div>
+          <div class="strip-body">
+            <h3>Profit buys back $ONAIR.</h3>
+            <p>Whatever a trade makes goes into buying $ONAIR.</p>
+          </div>
+          <span class="strip-act">Buyback</span>
+        </li>
+      </ol>
+
+      <div class="ledger">
+        <section class="rack" aria-labelledby="wallet-h">
+          <h3 id="wallet-h">Desk wallet</h3>
+          <p class="note">Trades are placed by hand from this public wallet.</p>
+          <div id="wallets"><p class="empty">The wallet address goes public here.</p></div>
+        </section>
+
+        <section class="rack" aria-labelledby="trades-h">
+          <h3 id="trades-h">Trades</h3>
+          <div id="trades"><p class="empty">No trades yet.</p></div>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="onair" aria-labelledby="onair-h">
+    <div class="block-in split">
+      <div class="story">
+        <h2 id="onair-h">$ONAIR</h2>
+        <p>At the end of 2026, one of the biggest coins on pump.fun was a dev streaming around the clock until New Year.</p>
+        <p>A dev who shows their face is harder to rug than one who hides. ONAIR turns that into a rule.</p>
+        <p>Dev goes live: buy. Stream goes dark: sell. Profit buys back $ONAIR. The live list, the desk wallet and the trades are all on this page. There is no wallet connect and no login.</p>
+        <div class="cta" id="onair-cta">
+          <a class="btn solid" id="buy-link" href="#" target="_blank" rel="noopener noreferrer" hidden>Buy on pump.fun</a>
+          <a class="btn" id="x-link" href="#" target="_blank" rel="noopener noreferrer" hidden>Follow on X</a>
+        </div>
+      </div>
+
+      <dl class="plate">
+        <div><dt>Ticker</dt><dd>$ONAIR</dd></div>
+        <div><dt>Platform</dt><dd>pump.fun</dd></div>
+        <div><dt>Network</dt><dd>Solana</dd></div>
+        <div><dt>Contract</dt><dd id="ca-cell">Posted here when the coin is live.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="block" id="faq" aria-labelledby="faq-h">
+    <div class="block-in">
+      <header class="block-head">
+        <h2 id="faq-h">FAQ</h2>
+      </header>
+      <div class="faq">
+        <details>
+          <summary>What is ONAIR?</summary>
+          <p>A memecoin on Solana, launched on pump.fun, with one rule: dev goes live, buy. Stream goes dark, sell. Profit buys back $ONAIR.</p>
+        </details>
+        <details>
+          <summary>Where does the live list come from?</summary>
+          <p>From pump.fun's public list of streams that are live now. It is not an official API, so it can change or go down without notice. The page checks it every 30 seconds.</p>
+        </details>
+        <details>
+          <summary>What makes a stream ON AIR?</summary>
+          <p>The stream is active, has at least <span data-rule="viewers">10</span> viewers and a market cap of at least $<span data-rule="mcap">5K</span>. Anything else is a weak signal and does not appear on the wall.</p>
+        </details>
+        <details>
+          <summary>Who places the trades?</summary>
+          <p>Trades are placed by hand from the public desk wallet. Each one is listed on The desk with its transaction.</p>
+        </details>
+        <details>
+          <summary>Is a live dev safe?</summary>
+          <p>No. Live is not a guarantee. Devs can rug on camera too. ONAIR shows who is streaming. It does not check anyone, and it does not vouch for any coin on the list.</p>
+        </details>
+        <details>
+          <summary>What happens when the list goes down?</summary>
+          <p>The page keeps showing the last list it received and says how long ago that was, for example "Signal lost. Last seen 3 min ago."</p>
+        </details>
+        <details>
+          <summary>Do I need to connect a wallet?</summary>
+          <p>No. The page only reads a public list. It never asks for a wallet, a login or a key.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>ONAIR is a memecoin on Solana. Nothing on this page is financial advice, and you can lose everything you put in.</p>
+  <p>Live is not a guarantee. Devs can rug on camera too.</p>
+  <p>The live list comes from pump.fun's public stream list, which is not an official API. ONAIR is not affiliated with pump.fun.</p>
+</footer>
+
+<script src="list.js"></script>
+<script src="site.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

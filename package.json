@@ -1,0 +1,6 @@
+{
+  "name": "onair",
+  "private": true,
+  "description": "ONAIR. Buys while the dev is live.",
+  "engines": { "node": ">=20" }
+}
