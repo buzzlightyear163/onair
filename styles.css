@@ -69,7 +69,7 @@ body[data-live="yes"] .lamp{background:var(--signal);box-shadow:0 0 12px var(--s
 .watch{margin:0;display:grid;gap:4px}
 .watch strong{font:900 clamp(36px,min(13cqw,14.5cqh),84px)/.82 var(--display);letter-spacing:.005em;font-variant-numeric:tabular-nums;color:var(--steel-100)}
 .watch span{font:500 15px/1.1 var(--text);color:var(--steel-300)}
-.sub{margin:0;display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font:500 14px/1.2 var(--text);color:var(--steel-300);font-variant-numeric:tabular-nums}
+.sub{margin:0;display:flex;align-items:center;white-space:nowrap;gap:4px 7px;font:500 14px/1.2 var(--text);color:var(--steel-300);font-variant-numeric:tabular-nums}
 .sub span{color:var(--steel-100);font-weight:600}
 .sub em{font-style:normal;color:var(--steel-500)}
 .sub .dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--steel-600);transition:background .3s}
