@@ -30,13 +30,13 @@
           <div class="status-row">
             <div class="sign" id="sign" data-lit="no" role="img" aria-label="ON AIR sign">On air</div>
             <div class="counts" aria-live="polite">
-              <p class="c-on"><i class="dot"></i><strong id="n-on">&ndash;</strong> on air now</p>
-              <p class="c-weak"><i class="dot"></i><strong id="n-weak">&ndash;</strong> weak signal</p>
+              <p class="watch"><strong id="n-watch">&ndash;</strong><span>watching on air</span></p>
+              <p class="sub"><i class="dot"></i><span id="n-on">&ndash;</span> on air<em>/</em><span id="n-weak">&ndash;</span> weak signal</p>
             </div>
             <p class="lost-note" id="lost-note">Signal lost. Showing the last list we got.</p>
           </div>
 
-          <h1 id="headline">Buys while<br>the dev is live.</h1>
+          <h1 id="headline"><span class="ln"><span>Buys while</span></span> <span class="ln"><span>the dev is live.</span></span></h1>
 
           <div class="lower">
             <p class="rule">Dev goes live: buy. Stream goes dark: sell. Profit buys back $ONAIR.</p>
@@ -47,6 +47,11 @@
           </div>
         </div>
       </section>
+    </div>
+
+    <div class="chyron" id="chyron" role="group" aria-label="Ticker of streams on air">
+      <span class="chy-tag"><i></i>On air</span>
+      <div class="chy-view" id="chy-view" aria-hidden="true"><div class="chy-run" id="chy-run"></div></div>
     </div>
 
     <div class="statusbar">

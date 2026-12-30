@@ -16,13 +16,7 @@
   var expanded = false;
   var rowMap = {};
 
-  function money(n) {
-    var unit = '', v = n;
-    if (n >= 999500) { v = n / 1e6; unit = 'M'; }   // 999,5xx rounds up to $1M, not "$1000K"
-    else if (n >= 1e3) { v = n / 1e3; unit = 'K'; }
-    var s = (unit === '' || v >= 100) ? String(Math.round(v)) : v.toFixed(v >= 10 ? 1 : 2).replace(/\.0+$|(\.\d*[1-9])0+$/, '$1');
-    return '$' + s + unit;
-  }
+  function money(n) { return window.ONAIR.money(n); }   // one formatter for the whole page, defined in app.js
 
   function el(tag, cls, text) {
     var e = document.createElement(tag);

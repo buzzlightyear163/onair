@@ -17,11 +17,17 @@
   var signEl = document.getElementById('sign');
   var nOn = document.getElementById('n-on');
   var nWeak = document.getElementById('n-weak');
+  var nWatch = document.getElementById('n-watch');
+  var chyView = document.getElementById('chy-view');
+  var chyRun = document.getElementById('chy-run');
   var ageEl = document.getElementById('age');
   var clockEl = document.getElementById('clock');
 
   var state = { coins: [], at: 0, signal: 'wait' };   // signal: wait | ok | lost
   var slots = [];
+  var renderCount = 0;      // 0 until the first list has been drawn
+  var wasLit = false;
+  var chySig = '';
 
   /* ---------- data ---------- */
 
@@ -67,6 +73,32 @@
     } catch (e) { return null; }
   }
 
+  /* ---------- small helpers ---------- */
+
+  function money(n) {
+    var unit = '', v = n;
+    if (n >= 999500) { v = n / 1e6; unit = 'M'; }   // 999,5xx rounds up to $1M, not "$1000K"
+    else if (n >= 1e3) { v = n / 1e3; unit = 'K'; }
+    var s = (unit === '' || v >= 100) ? String(Math.round(v)) : v.toFixed(v >= 10 ? 1 : 2).replace(/\.0+$|(\.\d*[1-9])0+$/, '$1');
+    return '$' + s + unit;
+  }
+
+  // Counts a number up (or down) to its new value. Without motion it just sets it.
+  function tween(el, to, ms) {
+    var from = el._shown || 0;
+    if (el._raf) cancelAnimationFrame(el._raf);
+    if (reduceMotion || from === to) { el._shown = to; el.textContent = to.toLocaleString('en-US'); return; }
+    var start = performance.now(), dur = ms || 900;
+    function step(t) {
+      var p = Math.min(1, (t - start) / dur);
+      var v = Math.round(from + (to - from) * (1 - Math.pow(1 - p, 3)));
+      el._shown = v;
+      el.textContent = v.toLocaleString('en-US');
+      if (p < 1) el._raf = requestAnimationFrame(step);
+    }
+    el._raf = requestAnimationFrame(step);
+  }
+
   /* ---------- monitors ---------- */
 
   function createSlot(index) {
@@ -77,19 +109,23 @@
     el.target = '_blank';
     el.rel = 'noopener noreferrer';
     el.tabIndex = -1;
+    el.style.setProperty('--i', String(index));
     el.innerHTML =
       '<div class="screen">' +
+        '<div class="bars"></div>' +
         '<img class="pic" alt="" referrerpolicy="no-referrer" decoding="async">' +
         '<canvas class="noise" width="96" height="54"></canvas>' +
       '</div>' +
       '<span class="tally"><i></i><b>On air</b></span>' +
+      '<span class="chan"></span>' +
       '<div class="info">' +
-        '<div class="who"><strong class="sym"></strong><span class="nm"></span></div>' +
+        '<div class="who"><strong class="sym"></strong><span class="nm"></span><span class="mc"></span></div>' +
         '<div class="view"><strong class="vn"></strong><span>watching</span></div>' +
       '</div>' +
       '<div class="idle"><strong>Standby</strong><span>Waiting for a stream above the line</span></div>';
     wall.appendChild(el);
     var canvas = el.querySelector('.noise');
+    el.querySelector('.chan').textContent = index === 0 ? 'Program' : 'CH ' + (index < 9 ? '0' : '') + (index + 1);
     return {
       index: index,
       el: el,
@@ -99,6 +135,8 @@
       sym: el.querySelector('.sym'),
       nm: el.querySelector('.nm'),
       vn: el.querySelector('.vn'),
+      mc: el.querySelector('.mc'),
+      viewers: 0,
       mint: null,
       thumbTs: 0,
       token: 0,
@@ -111,6 +149,17 @@
     slot.state = next;
     slot.el.dataset.state = next;
     slot.el.tabIndex = next === 'live' ? 0 : -1;
+    if (next === 'live') { slot.vn._shown = 0; tween(slot.vn, slot.viewers, 1100); }
+  }
+
+  // A hard cut: a quick white flash when a new stream takes a screen.
+  function cut(slot) {
+    if (reduceMotion) return;
+    slot.el.classList.remove('cut');
+    void slot.el.offsetWidth;
+    slot.el.classList.add('cut');
+    clearTimeout(slot.cutTimer);
+    slot.cutTimer = setTimeout(function () { slot.el.classList.remove('cut'); }, 800);
   }
 
   function symbolText(c) {
@@ -132,7 +181,9 @@
     var plainSym = (c.symbol || '').replace(/^\$+/, '').toLowerCase();
     var titleIsTicker = !c.title || c.title.replace(/^\$+/, '').toLowerCase() === plainSym;
     slot.nm.textContent = titleIsTicker ? c.name : c.title;
-    slot.vn.textContent = c.viewers.toLocaleString('en-US');
+    slot.viewers = c.viewers;
+    slot.mc.textContent = money(c.mcap) + ' mcap';
+    if (slot.state === 'live') tween(slot.vn, c.viewers, 700);
   }
 
   function loadPicture(slot, c, token, done) {
@@ -177,11 +228,12 @@
       fillText(slot, c);
       setState(slot, 'tuning');
       var started = Date.now();
-      var hold = reduceMotion ? 0 : 380 + order * 140;
+      var isUpdate = renderCount > 0;                // a stream that arrives after the first list gets a hard cut
+      var hold = reduceMotion ? 0 : 650 + order * 190;
       loadPicture(slot, c, token, function () {
         var wait = Math.max(0, hold - (Date.now() - started));
         slot.timer = setTimeout(function () {
-          if (slot.token === token && slot.mint === c.mint) setState(slot, 'live');
+          if (slot.token === token && slot.mint === c.mint) { setState(slot, 'live'); if (isUpdate) cut(slot); }
         }, wait);
       });
     } else if (slot.mint) {
@@ -208,8 +260,91 @@
     nOn.textContent = state.signal === 'wait' ? '\u2013' : String(onAir.length);
     nWeak.textContent = state.signal === 'wait' ? '\u2013' : String(weak);
 
+    var watching = 0;
+    for (var w = 0; w < onAir.length; w++) watching += onAir[w].viewers;
+    if (state.signal === 'wait') nWatch.textContent = '\u2013'; else tween(nWatch, watching, 1300);
+
+    // The room glows with the sign: more streams on air, more red light on the wall.
+    document.body.style.setProperty('--heat', lit ? Math.min(1, 0.5 + onAir.length * 0.1).toFixed(2) : '0');
+    if (lit && !wasLit && !reduceMotion) {
+      signEl.classList.remove('strike');
+      void signEl.offsetWidth;
+      signEl.classList.add('strike');
+    }
+    wasLit = lit;
+
     for (var i = 0; i < slots.length; i++) assign(slots[i], onAir[i] || null, i);
+    renderChyron(onAir);
+    renderCount++;
     document.dispatchEvent(new CustomEvent('onair:update', { detail: { coins: state.coins, signal: state.signal, at: state.at } }));
+  }
+
+  /* ---------- the ticker along the bottom of the wall ---------- */
+
+  function chyItem(c) {
+    var it = document.createElement('span');
+    it.className = 'chy-item';
+    it.dataset.mint = c.mint;
+    it.innerHTML = '<strong></strong><span class="v"></span><span class="m"></span>';
+    chyFill(it, c);
+    return it;
+  }
+  function chyFill(it, c) {
+    it.children[0].textContent = symbolText(c);
+    it.children[1].textContent = c.viewers.toLocaleString('en-US') + ' watching';
+    it.children[2].textContent = money(c.mcap) + ' mcap';
+  }
+
+  function renderChyron(onAir) {
+    var sig = state.signal + '|' + onAir.map(function (c) { return c.mint; }).join(',');
+    if (sig === chySig) {                       // same streams: refresh the numbers only, so the crawl never restarts
+      var by = {};
+      for (var a = 0; a < onAir.length; a++) by[onAir[a].mint] = onAir[a];
+      var items = chyRun.querySelectorAll('.chy-item');
+      for (var b = 0; b < items.length; b++) chyFill(items[b], by[items[b].dataset.mint]);
+      return;
+    }
+    chySig = sig;
+    chyRun.textContent = '';
+    chyRun.classList.remove('moving');
+    if (state.signal !== 'ok' || !onAir.length) {
+      var msg = document.createElement('span');
+      msg.className = 'chy-msg';
+      msg.textContent = state.signal === 'wait' ? 'Tuning in.'
+        : state.signal === 'lost' ? 'Signal lost. Showing the last list we got.'
+        : 'Standing by. No stream is above the line right now.';
+      chyRun.appendChild(msg);
+      return;
+    }
+    var set = document.createElement('div');
+    set.className = 'chy-set';
+    function fill() { for (var k = 0; k < onAir.length; k++) set.appendChild(chyItem(onAir[k])); }
+    fill();
+    chyRun.appendChild(set);
+    var need = chyView.clientWidth, guard = 0;
+    while (set.offsetWidth < need && guard++ < 8) fill();
+    var twin = set.cloneNode(true);             // two identical halves make a seamless loop
+    twin.setAttribute('aria-hidden', 'true');
+    chyRun.appendChild(twin);
+    chyRun.style.setProperty('--dur', Math.max(24, Math.round(set.offsetWidth / 70)) + 's');
+    chyRun.classList.add('moving');
+  }
+
+  /* ---------- a soft light that follows the cursor over the wall ---------- */
+
+  if (!reduceMotion && window.matchMedia && window.matchMedia('(hover:hover)').matches) {
+    var spotRaf = 0, spotX = 0, spotY = 0;
+    wall.addEventListener('pointermove', function (e) {
+      var r = wall.getBoundingClientRect();
+      spotX = e.clientX - r.left; spotY = e.clientY - r.top;
+      if (!spotRaf) spotRaf = requestAnimationFrame(function () {
+        spotRaf = 0;
+        wall.style.setProperty('--mx', spotX + 'px');
+        wall.style.setProperty('--my', spotY + 'px');
+      });
+    });
+    wall.addEventListener('pointerenter', function () { wall.style.setProperty('--sp', '1'); });
+    wall.addEventListener('pointerleave', function () { wall.style.setProperty('--sp', '0'); });
   }
 
   /* ---------- polling ---------- */
@@ -287,7 +422,8 @@
   window.ONAIR = {
     rules: { minViewers: CONFIG.minViewers, minMcap: CONFIG.minMcap },
     isOnAir: isOnAir,
-    ago: ago
+    ago: ago,
+    money: money
   };
   (function fillRules() {
     function short(n) { return n >= 1e6 ? (n / 1e6) + 'M' : n >= 1e3 ? (n / 1e3) + 'K' : String(n); }
