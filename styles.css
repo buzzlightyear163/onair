@@ -326,6 +326,7 @@ html{scroll-behavior:smooth}
   .wall > .mon[data-slot]{grid-area:auto;grid-column:span 3;aspect-ratio:16 / 9}
   .wall > .mon[data-slot="1"]{grid-column:1 / -1}
   .wall > .panel{animation:none}
+  .sub{white-space:normal;flex-wrap:wrap}
   .chy-tag{padding:0 14px;font-size:20px}
   .chy-item strong{font-size:22px}
   .panel-in{gap:22px}
